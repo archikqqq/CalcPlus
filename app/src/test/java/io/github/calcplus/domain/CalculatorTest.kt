@@ -22,6 +22,13 @@ class CalculatorTest {
         assertEquals("0.3", calc("0,1+0,2"))
     }
 
+    @Test fun recallPreservesExponentAndSign() {
+        for (n in listOf(1e-13, -1e-8, 1e20, -42.0)) {
+            val recalled = MathEvaluator.formatResult(n)
+            assertEquals(n, calc(recalled).toDouble(), 0.0)
+        }
+    }
+
     @Test fun functions() {
         assertEquals("0.5", calc("sin(30)"))
         assertEquals("0", calc("cos(90)"))

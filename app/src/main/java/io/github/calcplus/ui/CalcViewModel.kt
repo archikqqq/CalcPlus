@@ -1,5 +1,10 @@
 package io.github.calcplus.ui
 
+import android.os.Bundle
+import androidx.core.os.bundleOf
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -65,13 +70,32 @@ data class CalcUiState(
 
 class CalcViewModel(
     private val preferencesRepository: PreferencesRepository,
-    private val geminiClient: GeminiClient
+    private val geminiClient: GeminiClient,
+    savedState: SavedStateHandle
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CalcUiState())
     val uiState: StateFlow<CalcUiState> = _uiState.asStateFlow()
 
     init {
+        savedState.get<Bundle>("calculation")?.let { saved ->
+            _uiState.value = recalcPreview(CalcUiState(
+                currentMode = CalcMode.entries.firstOrNull { it.name == saved.getString("mode") } ?: CalcMode.BASIC,
+                expression = saved.getString("input").orEmpty(),
+                previousExpression = saved.getString("last").orEmpty(),
+                ansValue = saved.getString("ans", "0"),
+                isDegrees = saved.getBoolean("degrees", true),
+                memoryValue = saved.getDouble("memory")
+            ))
+        }
+        savedState.setSavedStateProvider("calculation") {
+            val state = uiState.value
+            bundleOf(
+                "mode" to state.currentMode.name, "input" to state.expression,
+                "last" to state.previousExpression, "ans" to state.ansValue,
+                "degrees" to state.isDegrees, "memory" to state.memoryValue
+            )
+        }
         viewModelScope.launch {
             preferencesRepository.settingsFlow.collect { stored ->
                 _uiState.update {
@@ -131,8 +155,8 @@ class CalcViewModel(
             val newExpr = when {
                 token == "," && base.takeLastWhile { it.isDigit() || it == ',' || it == '.' }.any { it == ',' || it == '.' } -> return@update state
                 token == "," && base.lastOrNull()?.isDigit() != true -> base + "0,"
-                token in listOf("+","×","÷","^") && base.isEmpty() -> return@update state
-                token in listOf("+","×","÷","^") && base.lastOrNull() in binary -> base.dropLast(1) + token
+                token in replaceable && base.isEmpty() -> return@update state
+                token in replaceable && base.lastOrNull() in binary -> base.dropLast(1) + token
                 else -> base + token
             }
             if (newExpr.length > 256) return@update state
@@ -179,7 +203,7 @@ class CalcViewModel(
 
     fun evaluateFinal() {
         _uiState.update { state ->
-            if (state.expression.isBlank()) return@update state
+            if (state.expression.isBlank() || state.previousExpression.isNotEmpty()) return@update state
             val res = MathEvaluator.evaluate(state.expression, state.isDegrees, state.ansValue)
             res.fold(
                 onSuccess = { value ->
@@ -210,7 +234,8 @@ class CalcViewModel(
     }
 
     private val binary = setOf<Char?>('+', '−', '×', '÷', '^')
-    private val operators = listOf("+", "−", "×", "÷", "^", "%", "!")
+    private val replaceable = setOf("+", "×", "÷", "^")
+    private val operators = replaceable + setOf("−", "%", "!")
 
     fun memoryAdd() {
         val currentVal = getCurrentNumericValue() ?: return
@@ -236,6 +261,7 @@ class CalcViewModel(
         val state = _uiState.value
         if (state.isError) return null
         val source = state.livePreview.ifBlank { state.expression }
+        source.replace(',', '.').toDoubleOrNull()?.takeIf(Double::isFinite)?.let { return it }
         return MathEvaluator.evaluate(source, state.isDegrees, state.ansValue)
             .getOrNull()
             ?.toDoubleOrNull()
@@ -346,8 +372,8 @@ class CalcViewModel(
         private val geminiClient: GeminiClient
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return CalcViewModel(preferencesRepository, geminiClient) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
+            return CalcViewModel(preferencesRepository, geminiClient, extras.createSavedStateHandle()) as T
         }
     }
 }

@@ -56,11 +56,13 @@ object MathEvaluator {
         }
 
         require(s.length <= 8192) { "Слишком длинное выражение" }
-        val openCount = s.count { it == '(' }
-        val closeCount = s.count { it == ')' }
-        if (openCount > closeCount) {
-            s += ")".repeat(openCount - closeCount)
+        var depth = 0
+        for (char in s) {
+            if (char == '(') depth++
+            if (char == ')') depth--
+            require(depth in 0..64) { "Проверьте скобки" }
         }
+        if (depth > 0) s += ")".repeat(depth)
         return s
     }
 

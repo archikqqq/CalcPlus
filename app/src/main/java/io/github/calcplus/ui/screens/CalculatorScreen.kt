@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +32,7 @@ import io.github.calcplus.ui.CalcViewModel
 import io.github.calcplus.ui.components.CalcButtonRole
 import io.github.calcplus.ui.components.ExpressiveCalcButton
 
+private val operatorKeys = setOf("( )","%","÷","×","−","+")
 private val basic = listOf("AC","( )","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",",","⌫","=").chunked(4)
 private val functions = listOf("sin","cos","tan","DEG","asin","acos","atan","n!","ln","log","√","xʸ","π","e","(",")").chunked(4)
 private val memory = listOf(listOf("MC","MR","M+","M−","Ans"))
@@ -96,7 +96,7 @@ private fun KeyGrid(rows: List<List<String>>, state: CalcUiState, vm: CalcViewMo
                         rows === functions -> CalcButtonRole.FUNCTION
                         key == "AC" -> CalcButtonRole.CLEAR
                         key == "=" -> CalcButtonRole.EQUALS
-                        key in listOf("( )","%","÷","×","−","+") -> CalcButtonRole.OPERATOR
+                        key in operatorKeys -> CalcButtonRole.OPERATOR
                         else -> CalcButtonRole.DIGIT
                     }
                     ExpressiveCalcButton(label, role, state.hapticStrength, Modifier.weight(1f).fillMaxHeight(), compact) {
@@ -136,7 +136,7 @@ fun Display(state: CalcUiState, vm: CalcViewModel, compact: Boolean, modifier: M
     val context = LocalContext.current
     val previous = state.previousExpression
     val raw = state.livePreview.ifBlank { state.expression.ifBlank { "0" } }
-    val result = remember(raw) { if (state.isError) raw else displayText(raw) }
+    val result = remember(raw, state.isError) { if (state.isError) raw else displayText(raw) }
     val line = remember(previous, state.expression, state.livePreview) {
         when {
             previous.isNotEmpty() -> displayText(previous) + " ="
