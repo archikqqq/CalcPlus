@@ -5,7 +5,7 @@ enum class CalcMode(val title: String) {
     SCIENTIFIC("Инженерный"),
     FRACTIONS("Дроби"),
     CONVERTER("Конвертер"),
-    AI("ИИ")
+    AI("ИИ-решатель")
 }
 
 enum class ThemeMode(val title: String) {

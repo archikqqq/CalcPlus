@@ -76,12 +76,13 @@ data class FractionNumber(
     companion object {
         fun fromMixed(wholeStr: String, numStr: String, denStr: String): Result<FractionNumber> {
             return runCatching {
+                require(listOf(wholeStr, numStr, denStr).all { it.length <= 128 }) { "Слишком длинное число" }
                 val whole = if (wholeStr.isBlank() || wholeStr == "-") BigInteger.ZERO else BigInteger(wholeStr.trim())
                 val num = if (numStr.isBlank()) BigInteger.ZERO else BigInteger(numStr.trim())
                 val den = if (denStr.isBlank()) BigInteger.ONE else BigInteger(denStr.trim())
                 require(den != BigInteger.ZERO) { "Знаменатель = 0" }
 
-                val isNegative = wholeStr.trim().startsWith("-") || num < BigInteger.ZERO
+                val isNegative = wholeStr.trim().startsWith("-") xor (num.signum() < 0) xor (den.signum() < 0)
                 val absWhole = whole.abs()
                 val absNum = num.abs()
                 val totalNum = absWhole.multiply(den.abs()).add(absNum)
@@ -93,7 +94,7 @@ data class FractionNumber(
         fun fromDecimal(decimalStr: String): Result<FractionNumber> {
             return runCatching {
                 val clean = decimalStr.trim().replace(",", ".")
-                require(clean.isNotEmpty()) { "Пустое число" }
+                require(clean.length in 1..128 && clean.matches(Regex("[+-]?[0-9]*[.]?[0-9]+"))) { "Введите десятичное число" }
                 val bd = BigDecimal(clean).stripTrailingZeros()
                 val scale = bd.scale()
                 if (scale <= 0) {

@@ -18,6 +18,7 @@ object MathEvaluator {
 
     fun evaluate(expression: String, isDegrees: Boolean = true, ansValue: String = "0"): Result<String> {
         return runCatching {
+            require(expression.length <= 256) { "Слишком длинное выражение" }
             val cleanExpr = preprocess(expression, ansValue)
             if (cleanExpr.isBlank()) return Result.success("")
             val parser = Parser(cleanExpr, isDegrees)
@@ -28,6 +29,10 @@ object MathEvaluator {
             formatResult(result)
         }
     }
+
+    private val eConstant = Regex("(?<![a-zA-Z])e(?![a-zA-Z])")
+    private val implicitProduct = Regex("(\\d|\\)|!|%)(\\(|[a-zA-Z])")
+    private val afterBracket = Regex("(\\))(\\d)")
 
     private fun preprocess(expr: String, ansValue: String): String {
         val safeAns = if (ansValue.isBlank() || ansValue == "Ошибка") "0" else ansValue.replace(",", ".")
@@ -42,15 +47,15 @@ object MathEvaluator {
             .replace("√(", "sqrt(")
             .replace("√", "sqrt")
 
-        s = Regex("(?<![a-zA-Z])e(?![a-zA-Z])").replace(s, "(${Math.E})")
-
-        s = Regex("(\\d|\\)|!)(\\(|[a-zA-Z])").replace(s) {
+        s = eConstant.replace(s, "(${Math.E})")
+        s = implicitProduct.replace(s) {
             "${it.groupValues[1]}*${it.groupValues[2]}"
         }
-        s = Regex("(\\))(\\d)").replace(s) {
+        s = afterBracket.replace(s) {
             "${it.groupValues[1]}*${it.groupValues[2]}"
         }
 
+        require(s.length <= 8192) { "Слишком длинное выражение" }
         val openCount = s.count { it == '(' }
         val closeCount = s.count { it == ')' }
         if (openCount > closeCount) {
@@ -59,8 +64,8 @@ object MathEvaluator {
         return s
     }
 
-    private fun formatResult(value: Double): String {
-        if (kotlin.math.abs(value) < 1e-12) return "0"
+    fun formatResult(value: Double): String {
+        require(value.isFinite()) { "Переполнение" }
         val bd = BigDecimal.valueOf(value)
             .round(MathContext(12, RoundingMode.HALF_UP))
             .stripTrailingZeros()
@@ -113,7 +118,7 @@ object MathEvaluator {
                     eat('*'.code) -> x *= parsePostfix()
                     eat('/'.code) -> {
                         val divisor = parsePostfix()
-                        if (kotlin.math.abs(divisor) < 1e-15) throw ArithmeticException("Деление на 0")
+                        if (divisor == 0.0) throw ArithmeticException("Деление на 0")
                         x /= divisor
                     }
                     else -> return x
@@ -122,6 +127,8 @@ object MathEvaluator {
         }
 
         private fun parsePostfix(): Double {
+            if (eat('+'.code)) return parsePostfix()
+            if (eat('-'.code)) return -parsePostfix()
             var x = parseFactor()
             while (true) {
                 when {
@@ -134,8 +141,6 @@ object MathEvaluator {
         }
 
         private fun parseFactor(): Double {
-            if (eat('+'.code)) return parseFactor()
-            if (eat('-'.code)) return -parseFactor()
 
             var x: Double
             val startPos = pos
@@ -159,11 +164,16 @@ object MathEvaluator {
         }
 
         private fun applyFunction(func: String, arg: Double): Double {
-            val angleInRad = if (isDegrees) Math.toRadians(arg) else arg
+            val angleInRad = if (isDegrees) Math.toRadians(arg % 360.0) else arg
+            val halfTurn = if (isDegrees) 180.0 else Math.PI
+            val remainder = kotlin.math.abs(arg % halfTurn)
             return when (func) {
-                "sin" -> sin(angleInRad)
-                "cos" -> cos(angleInRad)
-                "tan" -> tan(angleInRad)
+                "sin" -> if (remainder == 0.0) 0.0 else sin(angleInRad)
+                "cos" -> if (remainder == halfTurn / 2) 0.0 else cos(angleInRad)
+                "tan" -> {
+                    require(remainder != halfTurn / 2) { "Тангенс не определён" }
+                    if (remainder == 0.0) 0.0 else tan(angleInRad)
+                }
                 "asin" -> {
                     val res = asin(arg)
                     if (isDegrees) Math.toDegrees(res) else res

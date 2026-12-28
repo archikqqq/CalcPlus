@@ -1,159 +1,130 @@
 package io.github.calcplus.ui.screens
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.calcplus.domain.ConverterCategory
-import io.github.calcplus.domain.FractionNumber
-import io.github.calcplus.domain.UnitConverter
+import androidx.compose.ui.unit.sp
+import io.github.calcplus.domain.*
 import io.github.calcplus.model.HapticStrength
 import io.github.calcplus.model.ThemeMode
 import io.github.calcplus.ui.CalcUiState
 import io.github.calcplus.ui.CalcViewModel
+import io.github.calcplus.ui.theme.palettes
 
 @Composable
-fun FractionsScreen(
-    uiState: CalcUiState,
-    viewModel: CalcViewModel,
-    modifier: Modifier = Modifier
-) {
-    val calcResult = viewModel.computeFractionResult()
-    val decToFracResult = FractionNumber.fromDecimal(uiState.decimalToFractionInput)
+internal fun Form(content: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+    }
+}
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("Калькулятор дробей (BigInteger)", style = MaterialTheme.typography.titleLarge)
+@Composable
+internal fun Panel(answer: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(29.dp))
+        .background(if (answer) c.surfaceContainer else c.surfaceContainerHigh).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+}
 
-                FractionInputRow(
-                    label = "Дробь 1",
-                    whole = uiState.frac1Whole,
-                    num = uiState.frac1Num,
-                    den = uiState.frac1Den,
-                    onWholeChange = { viewModel.updateFractionFields(f1W = it) },
-                    onNumChange = { viewModel.updateFractionFields(f1N = it) },
-                    onDenChange = { viewModel.updateFractionFields(f1D = it) }
-                )
+@Composable
+internal fun Heading(text: String) {
+    Text(text, style = MaterialTheme.typography.titleLarge, fontSize = 19.sp)
+}
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("+", "−", "×", "÷").forEach { op ->
-                        FilterChip(
-                            selected = uiState.fracOp == op,
-                            onClick = { viewModel.updateFractionFields(op = op) },
-                            label = { Text(op, style = MaterialTheme.typography.titleLarge) }
-                        )
+@Composable
+private fun ResultText(text: String) {
+    Text(text, style = MaterialTheme.typography.displayMedium, fontSize = 38.sp,
+        lineHeight = 44.sp, color = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+internal fun ErrorText(message: String) {
+    Text(message, color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
+internal fun fieldColors() = TextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+    unfocusedIndicatorColor = Color.Transparent
+)
+
+@Composable
+private fun NumberField(value: String, name: String, modifier: Modifier = Modifier,
+                        size: Int = 21, update: (String) -> Unit) {
+    TextField(value, { if (it.length <= 128) update(it) }, modifier.semantics { contentDescription = name },
+        placeholder = { Text("0") }, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = size.sp, textAlign = TextAlign.Center),
+        colors = fieldColors(), shape = RoundedCornerShape(16.dp),
+        label = if (size > 26) { { Text(name) } } else null)
+}
+
+@Composable
+fun FractionsScreen(s: CalcUiState, vm: CalcViewModel) {
+    val result = remember(s.frac1Whole, s.frac1Num, s.frac1Den, s.frac2Whole, s.frac2Num, s.frac2Den, s.fracOp) {
+        vm.computeFractionResult(s)
+    }
+    val decimal = remember(s.decimalToFractionInput) { FractionNumber.fromDecimal(s.decimalToFractionInput) }
+    Form {
+        Panel {
+            Heading("Смешанные числа")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Mixed(s.frac1Whole, s.frac1Num, s.frac1Den, Modifier.weight(1f),
+                    { vm.updateFractionFields(f1W = it) }, { vm.updateFractionFields(f1N = it) }, { vm.updateFractionFields(f1D = it) })
+                Text(s.fracOp, fontSize = 24.sp, color = MaterialTheme.colorScheme.primary)
+                Mixed(s.frac2Whole, s.frac2Num, s.frac2Den, Modifier.weight(1f),
+                    { vm.updateFractionFields(f2W = it) }, { vm.updateFractionFields(f2N = it) }, { vm.updateFractionFields(f2D = it) })
+            }
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp)) {
+                listOf("+","−","×","÷").forEach { op ->
+                    val selected = s.fracOp == op
+                    val c = MaterialTheme.colorScheme
+                    TextButton(onClick = { vm.updateFractionFields(op = op) }, modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.textButtonColors(containerColor = if (selected) c.primary else Color.Transparent,
+                            contentColor = if (selected) c.onPrimary else c.onSurface)) {
+                        Text(op, fontSize = 23.sp)
                     }
                 }
-
-                FractionInputRow(
-                    label = "Дробь 2",
-                    whole = uiState.frac2Whole,
-                    num = uiState.frac2Num,
-                    den = uiState.frac2Den,
-                    onWholeChange = { viewModel.updateFractionFields(f2W = it) },
-                    onNumChange = { viewModel.updateFractionFields(f2N = it) },
-                    onDenChange = { viewModel.updateFractionFields(f2D = it) }
-                )
-
-                calcResult.fold(
-                    onSuccess = { frac ->
-                        Text(
-                            text = "Неправильная (сокращённая): ${frac.toImproperString()}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Смешанная: ${frac.toMixedString()}",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = "Десятичная: ${frac.toDecimalString()}",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    },
-                    onFailure = { err ->
-                        Text(
-                            text = "Ошибка: ${err.message}",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                )
             }
         }
-
-        Card(
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text("Десятичная → Обыкновенная", style = MaterialTheme.typography.titleLarge)
-                OutlinedTextField(
-                    value = uiState.decimalToFractionInput,
-                    onValueChange = { viewModel.updateFractionFields(decInput = it) },
-                    label = { Text("Введите десятичное число (например, 0.375)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                decToFracResult.onSuccess { frac ->
-                    Text(
-                        text = "= ${frac.toImproperString()}  (смешанная: ${frac.toMixedString()})",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+        Panel(answer = true) {
+            Heading("Результат")
+            result.fold({ f ->
+                ResultText(f.toImproperString())
+                Text("Смешанная  " + f.toMixedString())
+                Text("Десятичная  " + f.toDecimalString().replace('.', ','))
+            }, { ErrorText(if (it is NumberFormatException) "Проверьте числа" else it.message ?: "Проверьте дроби") })
+        }
+        Panel {
+            Heading("Из десятичной в обыкновенную")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumberField(s.decimalToFractionInput, "Десятичное число", Modifier.weight(1f)) { vm.updateFractionFields(decInput = it) }
+                Text("→", fontSize = 24.sp)
+                Box(Modifier.weight(1f)) {
+                    decimal.fold({ Text(it.toImproperString(), fontSize = 24.sp, color = MaterialTheme.colorScheme.primary) },
+                        { ErrorText("Введите число") })
                 }
             }
         }
@@ -161,338 +132,63 @@ fun FractionsScreen(
 }
 
 @Composable
-private fun FractionInputRow(
-    label: String,
-    whole: String,
-    num: String,
-    den: String,
-    onWholeChange: (String) -> Unit,
-    onNumChange: (String) -> Unit,
-    onDenChange: (String) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        OutlinedTextField(
-            value = whole,
-            onValueChange = onWholeChange,
-            label = { Text("$label: Целая") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.weight(1f)
-        )
-        OutlinedTextField(
-            value = num,
-            onValueChange = onNumChange,
-            label = { Text("Числитель") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.weight(1f)
-        )
-        OutlinedTextField(
-            value = den,
-            onValueChange = onDenChange,
-            label = { Text("Знаменатель") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            modifier = Modifier.weight(1f)
-        )
+private fun Mixed(whole: String, num: String, den: String, modifier: Modifier,
+                  onWhole: (String) -> Unit, onNum: (String) -> Unit, onDen: (String) -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        NumberField(whole, "Целая часть", Modifier.weight(1f), update = onWhole)
+        Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            NumberField(num, "Числитель", Modifier.fillMaxWidth(), update = onNum)
+            HorizontalDivider(color = MaterialTheme.colorScheme.primary, thickness = 2.dp)
+            NumberField(den, "Знаменатель", Modifier.fillMaxWidth(), update = onDen)
+        }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ConverterScreen(
-    uiState: CalcUiState,
-    viewModel: CalcViewModel,
-    modifier: Modifier = Modifier
-) {
-    val units = UnitConverter.getUnits(uiState.converterCategory)
-    val convertedValue = UnitConverter.convert(
-        valueStr = uiState.converterInput,
-        category = uiState.converterCategory,
-        fromUnit = uiState.converterFromUnit,
-        toUnit = uiState.converterToUnit
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            ConverterCategory.entries.forEach { cat ->
-                FilterChip(
-                    selected = uiState.converterCategory == cat,
-                    onClick = { viewModel.selectConverterCategory(cat) },
-                    label = { Text(cat.title) }
-                )
+private fun <T> Picker(title: String, value: T, items: List<T>, label: (T) -> String, onChange: (T) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Box {
+            TextButton(onClick = { expanded = true }) {
+                Text(label(value), fontSize = 18.sp)
+                Icon(Icons.Outlined.KeyboardArrowDown, null)
             }
-        }
-
-        Card(
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("Из: ${uiState.converterFromUnit.name}", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    units.forEach { u ->
-                        FilterChip(
-                            selected = uiState.converterFromUnit == u,
-                            onClick = { viewModel.setConverterUnits(u, uiState.converterToUnit) },
-                            label = { Text(u.shortName) }
-                        )
-                    }
+            DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                items.forEach { item ->
+                    DropdownMenuItem(text = { Text(label(item)) }, onClick = {
+                        expanded = false
+                        onChange(item)
+                    })
                 }
-
-                OutlinedTextField(
-                    value = uiState.converterInput,
-                    onValueChange = viewModel::setConverterInput,
-                    label = { Text("Значение (${uiState.converterFromUnit.shortName})") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    IconButton(onClick = viewModel::swapConverterUnits) {
-                        Icon(
-                            imageVector = Icons.Default.SwapVert,
-                            contentDescription = "Поменять единицы местами"
-                        )
-                    }
-                }
-
-                Text("В: ${uiState.converterToUnit.name}", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    units.forEach { u ->
-                        FilterChip(
-                            selected = uiState.converterToUnit == u,
-                            onClick = { viewModel.setConverterUnits(uiState.converterFromUnit, u) },
-                            label = { Text(u.shortName) }
-                        )
-                    }
-                }
-
-                Text(
-                    text = "$convertedValue ${uiState.converterToUnit.shortName}",
-                    style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
         }
     }
 }
 
 @Composable
-fun AiSolverScreen(
-    uiState: CalcUiState,
-    viewModel: CalcViewModel,
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Card(
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("ИИ-решатель задач", style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = onOpenSettings) {
-                        Text("Настроить ключ и модель")
-                    }
-                }
-
-                Text(
-                    text = if (uiState.apiKey.isBlank() || uiState.geminiModelId.isBlank()) {
-                        "Статус: Ключ или ID модели не заполнены в настройках"
-                    } else {
-                        "Активная модель: ${uiState.geminiModelId}"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (uiState.apiKey.isBlank() || uiState.geminiModelId.isBlank()) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    }
-                )
-
-                OutlinedTextField(
-                    value = uiState.aiPrompt,
-                    onValueChange = viewModel::updateAiPrompt,
-                    label = { Text("Опиши задачу текстом или уравнением") },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Button(
-                    onClick = viewModel::solveWithAi,
-                    enabled = !uiState.isAiLoading,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (uiState.isAiLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .height(20.dp)
-                                .width(20.dp),
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Решаю...")
-                    } else {
-                        Text("Получить пошаговое решение")
-                    }
-                }
-            }
+fun ConverterScreen(s: CalcUiState, vm: CalcViewModel) {
+    val cat = s.converterCategory
+    val from = s.converterFromUnit
+    val to = s.converterToUnit
+    val units = remember(cat) { UnitConverter.getUnits(cat) }
+    val value = remember(cat, from, to, s.converterInput) { UnitConverter.convert(s.converterInput, cat, from, to).replace('.', ',') }
+    val unitLabel: (UnitItem) -> String = { it.name + " (" + it.shortName + ")" }
+    Form {
+        Picker("Категория", cat, ConverterCategory.entries, { it.title }, vm::selectConverterCategory)
+        Panel {
+            Picker("Из", from, units, unitLabel) { vm.setConverterUnits(it, to) }
+            NumberField(s.converterInput, "Значение (" + from.shortName + ")", Modifier.fillMaxWidth(), 32, vm::setConverterInput)
         }
-
-        if (uiState.aiError != null) {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-            ) {
-                Text(
-                    text = uiState.aiError,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
+        FilledIconButton(onClick = vm::swapConverterUnits, modifier = Modifier.align(Alignment.CenterHorizontally).size(52.dp)) {
+            Icon(Icons.Outlined.SwapVert, "Поменять единицы местами")
         }
-
-        if (uiState.aiResponse.isNotBlank()) {
-            Card(
-                shape = MaterialTheme.shapes.extraLarge,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-            ) {
-                Text(
-                    text = uiState.aiResponse,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(20.dp)
-                )
-            }
+        Panel(answer = true) {
+            Picker("В", to, units, unitLabel) { vm.setConverterUnits(from, it) }
+            if (value.isBlank() || value == "Ошибка") ErrorText("Введите корректное число")
+            else ResultText(value + " " + to.shortName)
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-fun SettingsBottomSheet(
-    uiState: CalcUiState,
-    viewModel: CalcViewModel,
-    onDismiss: () -> Unit
-) {
-    val uriHandler = LocalUriHandler.current
-    var apiKeyDraft by remember(uiState.apiKey) { mutableStateOf(uiState.apiKey) }
-    var modelIdDraft by remember(uiState.geminiModelId) { mutableStateOf(uiState.geminiModelId) }
-
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text("Настройки CalcPlus", style = MaterialTheme.typography.headlineMedium)
-
-            Text("Тема оформления", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = uiState.themeMode == mode,
-                        onClick = { viewModel.setThemeMode(mode) },
-                        label = { Text(mode.title) }
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Динамические цвета Monet", style = MaterialTheme.typography.bodyLarge)
-                Switch(
-                    checked = uiState.useDynamicColor,
-                    onCheckedChange = viewModel::setDynamicColor
-                )
-            }
-
-            Text("Сила виброотклика (Haptic)", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HapticStrength.entries.forEach { strength ->
-                    FilterChip(
-                        selected = uiState.hapticStrength == strength,
-                        onClick = { viewModel.setHapticStrength(strength) },
-                        label = { Text(strength.title) }
-                    )
-                }
-            }
-
-            Text("Google AI Studio (ИИ-режим)", style = MaterialTheme.typography.titleLarge)
-            TextButton(
-                onClick = { uriHandler.openUri("https://aistudio.google.com/apikey") }
-            ) {
-                Text("Получить бесплатный API-ключ: aistudio.google.com/apikey")
-            }
-
-            OutlinedTextField(
-                value = apiKeyDraft,
-                onValueChange = { apiKeyDraft = it },
-                label = { Text("API-ключ (хранится зашифрованно AES-GCM)") },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = modelIdDraft,
-                onValueChange = { modelIdDraft = it },
-                label = { Text("ID модели из AI Studio") },
-                placeholder = { Text("Например: gemini-2.5-flash-lite") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Button(
-                onClick = {
-                    viewModel.saveAiSettings(apiKeyDraft, modelIdDraft)
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Сохранить настройки")
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
+        val rate = remember(cat, from, to) { UnitConverter.convert("1", cat, from, to).replace('.', ',') }
+        Text("1 ${from.shortName} = $rate ${to.shortName}", Modifier.align(Alignment.CenterHorizontally))
     }
 }

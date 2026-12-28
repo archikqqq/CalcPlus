@@ -22,7 +22,9 @@ import kotlinx.coroutines.launch
 data class CalcUiState(
     val currentMode: CalcMode = CalcMode.BASIC,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val useDynamicColor: Boolean = true,
+    val useDynamicColor: Boolean = false,
+    val palette: Int = 0,
+    val settingsError: String? = null,
     val hapticStrength: HapticStrength = HapticStrength.MEDIUM,
     val isSettingsOpen: Boolean = false,
 
@@ -76,6 +78,7 @@ class CalcViewModel(
                     it.copy(
                         themeMode = stored.themeMode,
                         useDynamicColor = stored.useDynamicColor,
+                        palette = stored.palette,
                         hapticStrength = stored.hapticStrength,
                         apiKey = stored.decryptedApiKey,
                         geminiModelId = stored.geminiModelId
@@ -101,36 +104,48 @@ class CalcViewModel(
         viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
     }
 
+    fun setPalette(index: Int) {
+        viewModelScope.launch { preferencesRepository.setPalette(index) }
+    }
+
     fun setHapticStrength(strength: HapticStrength) {
         viewModelScope.launch { preferencesRepository.setHapticStrength(strength) }
     }
 
     fun saveAiSettings(apiKey: String, modelId: String) {
         viewModelScope.launch {
-            preferencesRepository.saveAiCredentials(apiKey, modelId)
+            try {
+                preferencesRepository.saveAiCredentials(apiKey, modelId)
+                _uiState.update { it.copy(isSettingsOpen = false, settingsError = null) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _uiState.update { it.copy(settingsError = "Не удалось сохранить настройки. Повторите попытку.") }
+            }
         }
     }
 
     fun appendToken(token: String) {
         _uiState.update { state ->
-            val newExpr = state.expression + token
-            recalcPreview(state.copy(expression = newExpr, isError = false))
+            val base = if (state.previousExpression.isNotEmpty() && token !in operators) "" else state.expression
+            val newExpr = when {
+                token == "," && base.takeLastWhile { it.isDigit() || it == ',' || it == '.' }.any { it == ',' || it == '.' } -> return@update state
+                token == "," && base.lastOrNull()?.isDigit() != true -> base + "0,"
+                token in listOf("+","×","÷","^") && base.isEmpty() -> return@update state
+                token in listOf("+","×","÷","^") && base.lastOrNull() in binary -> base.dropLast(1) + token
+                else -> base + token
+            }
+            if (newExpr.length > 256) return@update state
+            recalcPreview(state.copy(expression = newExpr, previousExpression = "", isError = false))
         }
     }
 
     fun appendSmartBracket() {
-        _uiState.update { state ->
-            val expr = state.expression
-            val open = expr.count { it == '(' }
-            val close = expr.count { it == ')' }
-            val lastChar = expr.lastOrNull()
-            val bracket = if (open > close && (lastChar?.isDigit() == true || lastChar == ')' || lastChar == 'π' || lastChar == 'e')) {
-                ")"
-            } else {
-                "("
-            }
-            recalcPreview(state.copy(expression = expr + bracket, isError = false))
-        }
+        val expr = uiState.value.expression
+        val last = expr.lastOrNull()
+        val close = expr.count { it == '(' } > expr.count { it == ')' } &&
+            (last?.isDigit() == true || last in listOf(')', 'π', 'e', '!', '%') || expr.endsWith("Ans"))
+        appendToken(if (close) ")" else "(")
     }
 
     fun deleteLast() {
@@ -143,10 +158,11 @@ class CalcViewModel(
                 state.expression.endsWith("sin(") || state.expression.endsWith("cos(") ||
                         state.expression.endsWith("tan(") || state.expression.endsWith("log(") -> 4
                 state.expression.endsWith("ln(") -> 3
+                state.expression.endsWith("√(") -> 2
                 else -> 1
             }
             val newExpr = state.expression.dropLast(dropCount.coerceAtMost(state.expression.length))
-            recalcPreview(state.copy(expression = newExpr, isError = false))
+            recalcPreview(state.copy(expression = newExpr, previousExpression = "", isError = false))
         }
     }
 
@@ -178,7 +194,10 @@ class CalcViewModel(
                     )
                 },
                 onFailure = {
-                    state.copy(livePreview = "Ошибка", isError = true)
+                    state.copy(livePreview = when (it) {
+                        is NumberFormatException -> "Проверьте число"
+                        else -> it.message ?: "Проверьте выражение"
+                    }, isError = true)
                 }
             )
         }
@@ -186,24 +205,27 @@ class CalcViewModel(
 
     fun toggleDegRad() {
         _uiState.update { state ->
-            recalcPreview(state.copy(isDegrees = !state.isDegrees))
+            recalcPreview(state.copy(isDegrees = !state.isDegrees, isError = false))
         }
     }
 
+    private val binary = setOf<Char?>('+', '−', '×', '÷', '^')
+    private val operators = listOf("+", "−", "×", "÷", "^", "%", "!")
+
     fun memoryAdd() {
         val currentVal = getCurrentNumericValue() ?: return
-        _uiState.update { it.copy(memoryValue = it.memoryValue + currentVal) }
+        _uiState.update { it.copy(memoryValue = (it.memoryValue + currentVal).takeIf(Double::isFinite) ?: it.memoryValue) }
     }
 
     fun memorySubtract() {
         val currentVal = getCurrentNumericValue() ?: return
-        _uiState.update { it.copy(memoryValue = it.memoryValue - currentVal) }
+        _uiState.update { it.copy(memoryValue = (it.memoryValue - currentVal).takeIf(Double::isFinite) ?: it.memoryValue) }
     }
 
     fun memoryRecall() {
         val mem = _uiState.value.memoryValue
-        val formatted = MathEvaluator.evaluate(mem.toString()).getOrDefault("0")
-        appendToken(formatted)
+        val formatted = MathEvaluator.formatResult(mem)
+        appendToken(if (mem < 0) "($formatted)" else formatted)
     }
 
     fun memoryClear() {
@@ -212,6 +234,7 @@ class CalcViewModel(
 
     private fun getCurrentNumericValue(): Double? {
         val state = _uiState.value
+        if (state.isError) return null
         val source = state.livePreview.ifBlank { state.expression }
         return MathEvaluator.evaluate(source, state.isDegrees, state.ansValue)
             .getOrNull()
@@ -220,6 +243,7 @@ class CalcViewModel(
 
     private fun recalcPreview(state: CalcUiState): CalcUiState {
         if (state.expression.isBlank()) return state.copy(livePreview = "", isError = false)
+        if (state.expression.all { it.isDigit() || it == ',' || it == '.' }) return state.copy(livePreview = "")
         val preview = MathEvaluator.evaluate(state.expression, state.isDegrees, state.ansValue)
             .getOrDefault("")
         return state.copy(livePreview = if (preview == state.expression) "" else preview)
@@ -249,8 +273,7 @@ class CalcViewModel(
         }
     }
 
-    fun computeFractionResult(): Result<FractionNumber> {
-        val s = _uiState.value
+    fun computeFractionResult(s: CalcUiState): Result<FractionNumber> {
         return runCatching {
             val f1 = FractionNumber.fromMixed(s.frac1Whole, s.frac1Num, s.frac1Den).getOrThrow()
             val f2 = FractionNumber.fromMixed(s.frac2Whole, s.frac2Num, s.frac2Den).getOrThrow()
@@ -293,7 +316,7 @@ class CalcViewModel(
     }
 
     fun updateAiPrompt(text: String) {
-        _uiState.update { it.copy(aiPrompt = text, aiError = null) }
+        _uiState.update { it.copy(aiPrompt = text, aiError = null, aiResponse = "") }
     }
 
     fun solveWithAi() {

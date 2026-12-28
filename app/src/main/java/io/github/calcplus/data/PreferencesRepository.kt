@@ -9,12 +9,17 @@ import io.github.calcplus.model.HapticStrength
 import io.github.calcplus.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import androidx.datastore.preferences.core.intPreferencesKey
 
 private val Context.dataStore by preferencesDataStore(name = "calcplus_prefs")
 
 data class StoredSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val useDynamicColor: Boolean = true,
+    val useDynamicColor: Boolean = false,
+    val palette: Int = 0,
     val hapticStrength: HapticStrength = HapticStrength.MEDIUM,
     val decryptedApiKey: String = "",
     val geminiModelId: String = ""
@@ -25,6 +30,7 @@ class PreferencesRepository(private val context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val PALETTE = intPreferencesKey("palette")
         val HAPTIC = stringPreferencesKey("haptic_strength")
         val ENCRYPTED_API_KEY = stringPreferencesKey("encrypted_api_key")
         val GEMINI_MODEL_ID = stringPreferencesKey("gemini_model_id")
@@ -35,7 +41,7 @@ class PreferencesRepository(private val context: Context) {
             runCatching { ThemeMode.valueOf(it) }.getOrNull()
         } ?: ThemeMode.SYSTEM
 
-        val dynamic = prefs[Keys.DYNAMIC_COLOR] ?: true
+        val dynamic = prefs[Keys.DYNAMIC_COLOR] ?: false
 
         val haptic = prefs[Keys.HAPTIC]?.let {
             runCatching { HapticStrength.valueOf(it) }.getOrNull()
@@ -48,10 +54,18 @@ class PreferencesRepository(private val context: Context) {
         StoredSettings(
             themeMode = theme,
             useDynamicColor = dynamic,
+            palette = prefs[Keys.PALETTE] ?: 0,
             hapticStrength = haptic,
             decryptedApiKey = apiKey,
             geminiModelId = modelId
         )
+    }.flowOn(Dispatchers.IO)
+
+    suspend fun setPalette(index: Int) {
+        context.dataStore.edit {
+            it[Keys.PALETTE] = index
+            it[Keys.DYNAMIC_COLOR] = false
+        }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -67,7 +81,8 @@ class PreferencesRepository(private val context: Context) {
     }
 
     suspend fun saveAiCredentials(plainApiKey: String, modelId: String) {
-        val encrypted = CryptoManager.encrypt(plainApiKey.trim())
+        val encrypted = withContext(Dispatchers.IO) { CryptoManager.encrypt(plainApiKey.trim()) }
+        check(plainApiKey.isBlank() || encrypted.isNotEmpty())
         context.dataStore.edit { prefs ->
             prefs[Keys.ENCRYPTED_API_KEY] = encrypted
             prefs[Keys.GEMINI_MODEL_ID] = modelId.trim()

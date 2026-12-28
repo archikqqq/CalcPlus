@@ -64,6 +64,9 @@ class GeminiClient {
                 IllegalStateException("ID модели пустой. Открой настройки и впиши точный ID модели (например, gemini-2.5-flash-lite).")
             )
         }
+        if (!cleanModel.matches(Regex("[a-zA-Z0-9._-]{1,120}")) || cleanKey.any { it.code !in 33..126 }) {
+            return@withContext Result.failure(IllegalArgumentException("Проверьте ключ и ID модели в настройках."))
+        }
         if (problemText.isBlank()) {
             return@withContext Result.failure(IllegalArgumentException("Напиши условие задачи."))
         }
@@ -113,10 +116,12 @@ class GeminiClient {
                     else -> Result.failure(IllegalStateException("Ошибка сервера (${response.code}). Попробуй позже."))
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: IOException) {
             Result.failure(IllegalStateException("Нет подключения к сети или сервер недоступен."))
         } catch (e: Exception) {
-            Result.failure(IllegalStateException("Не удалось обработать ответ: ${e.localizedMessage}"))
+            Result.failure(IllegalStateException("Не удалось обработать ответ модели."))
         }
     }
 }

@@ -1,6 +1,6 @@
 package io.github.calcplus.ui.theme
 
-import android.content.Context
+import io.github.calcplus.R
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -9,24 +9,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import androidx.core.content.res.ResourcesCompat
 
 @OptIn(ExperimentalTextApi::class)
-fun loadGoogleSansFlexOrFallback(context: Context): FontFamily {
-    val fontResId = context.resources.getIdentifier(
-        "google_sans_flex",
-        "font",
-        context.packageName
-    )
-    if (fontResId == 0) return FontFamily.SansSerif
-
-    // Принудительно проверяем, что Android реально может прочитать этот .ttf файл
-    val canLoadTypeface = runCatching {
-        ResourcesCompat.getFont(context, fontResId) != null
-    }.getOrDefault(false)
-
-    if (!canLoadTypeface) return FontFamily.SansSerif
-
+fun googleSansFlex(): FontFamily {
+    val fontResId = R.font.google_sans_flex
     return FontFamily(
         Font(
             resId = fontResId,
