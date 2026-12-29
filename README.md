@@ -4,6 +4,15 @@
 
 [Скачать APK](https://github.com/archikqqq/CalcPlus/releases/download/v1.0/CalcPlus-1.0.apk) · [Релиз и SHA-256](https://github.com/archikqqq/CalcPlus/releases/tag/v1.0) · [Карта проекта](PROJECT_MAP.md) · [Аудит](AUDIT.md)
 
+<p>
+  <img width="22%" alt="Обычный режим" src="docs/screenshots/basic.png">
+  <img width="22%" alt="Инженерный режим" src="docs/screenshots/scientific.png">
+  <img width="22%" alt="Дроби" src="docs/screenshots/fractions.png">
+  <img width="22%" alt="Конвертер" src="docs/screenshots/converter.png">
+</p>
+
+[Альбомный режим](docs/screenshots/landscape.png) · [ИИ-решатель](docs/screenshots/ai.png) · [Настройки AMOLED](docs/screenshots/settings.png)
+
 ## Управление
 
 - Нажмите на название режима, чтобы открыть меню. Шестерёнка открывает настройки.
