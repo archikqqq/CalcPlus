@@ -1,44 +1,35 @@
-# CalcPlus
+# CalcPlus 1.0
 
-<p align="center">
-  <img src="https://img.shields.io/github/actions/workflow/status/archikqqq/CalcPlus/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build" alt="Build Status" />
-  <img src="https://img.shields.io/badge/Kotlin-2.0+-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
-  <img src="https://img.shields.io/badge/Android%20SDK-36-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android SDK 36" />
-  <img src="https://img.shields.io/badge/Material%20Design-3%20Expressive-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material Design 3 Expressive" />
-  <img src="https://img.shields.io/github/license/archikqqq/CalcPlus?style=for-the-badge&color=blue" alt="License" />
-</p>
+Русскоязычный калькулятор для **Android 16 и новее**. Обычный и инженерный режимы делят текущий ввод, память и последний ответ. Вычисления, дроби и пересчёт единиц работают без подключения к сети.
 
----
+[Скачать APK](https://github.com/archikqqq/CalcPlus/releases/download/v1.0/CalcPlus-1.0.apk) · [Релиз и SHA-256](https://github.com/archikqqq/CalcPlus/releases/tag/v1.0) · [Карта проекта](PROJECT_MAP.md) · [Аудит](AUDIT.md)
 
-Современный калькулятор для Android с расширенными математическими возможностями и интерфейсом на базе **Material Design 3 Expressive**.
+## Управление
 
-## Возможности
+- Нажмите на название режима, чтобы открыть меню. Шестерёнка открывает настройки.
+- Пока вы вводите выражение, результат обновляется. После «=» цифра начинает новый расчёт, оператор продолжает предыдущий.
+- Удерживайте дисплей для копирования. Смахните по короткому выражению для удаления последнего символа. Длинные строки прокручиваются по горизонтали.
+- Значок истории вставляет предыдущий ответ `Ans`. В инженерном режиме доступны память, переключение DEG/RAD, логарифмы, степени, тригонометрия, корень и факториал.
+- Для дробей вводите целую часть, числитель и знаменатель. Дроби сокращаются с помощью целочисленной арифметики. Конвертер поддерживает восемь категорий, включая температуру и данные.
+- Выберите светлую, тёмную, системную или AMOLED-тему. Выбор одной из пяти палитр отключает системные цвета Monet.
 
-- **Обычный калькулятор** — базовые арифметические вычисления с мгновенным отображением промежуточного результата.
-- **Инженерный калькулятор** — расширенные тригонометрические, логарифмические и степенные операции.
-- **Работа с дробями** — точные расчёты обыкновенных дробей с автоматическим сокращением и приведением к общему знаменателю.
-- **Конвертер единиц** — быстрый перевод различных систем измерений.
-- **ИИ-режим** — специализированный режим для решения задач с контекстными подсказками.
+## ИИ-решатель
 
-## Стек технологий
+Укажите собственный API-ключ из [Google AI Studio](https://aistudio.google.com/apikey) и ID доступной модели Gemini в настройках. Ключ хранится зашифрованным с помощью Android Keystore. При нажатии «Решить задачу» текст отправляется в Google Gemini. Условия и квоты зависят от вашего проекта Google. Проверяйте ответы.
 
-- **Язык**: Kotlin
-- **UI Toolkit**: Jetpack Compose
-- **Дизайн-система**: Material Design 3 Expressive, Material You (Dynamic Colors)
-- **Целевая платформа**: Android (minSdk 36, targetSdk 36)
-- **Сборщик**: Gradle 9.5.0
-- **Java**: JDK 17
+## Установка и сборка
 
-## Сборка и запуск
+Идентификатор приложения — `io.github.calcplus`. При обновлении с отладочного APK подпись может отличаться. Сохраните нужные данные до удаления старой сборки. Удаление стирает локальные настройки и ключ Gemini.
 
-Для сборки проекта на локальной машине требуется установленный **JDK 17** и **Android SDK 36**:
+Для сборки установите JDK 21 и Android SDK 36. Укажите SDK через `ANDROID_HOME` или `local.properties`. На Windows используйте `gradlew.bat` вместо `./gradlew`.
 
-```bash
-# Клонирование репозитория
-git clone [https://github.com/archikqqq/CalcPlus.git](https://github.com/archikqqq/CalcPlus.git)
-
-# Переход в каталог проекта
+```sh
+git clone https://github.com/archikqqq/CalcPlus.git
 cd CalcPlus
+./gradlew testDebugUnitTest testReleaseUnitTest lintRelease
+./gradlew assembleDebug assembleRelease
+```
 
-# Сборка Debug APK
-./gradlew assembleDebug
+Результаты сборки находятся в `app/build/outputs/apk/`. Релизная сборка оптимизирована R8. Для локальной установки собственного Release APK подпишите его своим ключом. Приватный ключ официальных обновлений хранится вне репозитория.
+
+Интерактивный [прототип](prototype/index.html) можно открыть в браузере из локальной копии репозитория. В нём используется демонстрация ИИ. Параметры просмотра сайта и сравнение версий доступны только в прототипе.

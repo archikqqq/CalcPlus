@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T17:49:36.429Z",
+  "title": "Design System: CalcPlus 1.0",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Сирень",
+        "canonical": "#6043ce",
+        "tonalRamp": [
+          "oklch(15% 0.063 286)",
+          "oklch(26% 0.122 286)",
+          "oklch(38% 0.172 286)",
+          "oklch(49% 0.203 286)",
+          "oklch(61% 0.193 286)",
+          "oklch(72% 0.162 286)",
+          "oklch(84% 0.112 286)",
+          "oklch(95% 0.037 286)"
+        ]
+      },
+      "pale": {
+        "role": "primary",
+        "displayName": "Светлая сирень",
+        "canonical": "#e6deff",
+        "tonalRamp": [
+          "oklch(15% 0.014 297)",
+          "oklch(26% 0.027 297)",
+          "oklch(38% 0.038 297)",
+          "oklch(49% 0.045 297)",
+          "oklch(61% 0.043 297)",
+          "oklch(72% 0.036 297)",
+          "oklch(84% 0.025 297)",
+          "oklch(95% 0.008 297)"
+        ]
+      },
+      "op": {
+        "role": "primary",
+        "displayName": "Лаванда",
+        "canonical": "#d5c7ff",
+        "tonalRamp": [
+          "oklch(15% 0.024 296)",
+          "oklch(26% 0.047 296)",
+          "oklch(38% 0.066 296)",
+          "oklch(49% 0.078 296)",
+          "oklch(61% 0.074 296)",
+          "oklch(72% 0.063 296)",
+          "oklch(84% 0.043 296)",
+          "oklch(95% 0.014 296)"
+        ]
+      },
+      "op-text": {
+        "role": "primary",
+        "displayName": "Тёмный ирис",
+        "canonical": "#30205d",
+        "tonalRamp": [
+          "oklch(15% 0.032 291)",
+          "oklch(26% 0.062 291)",
+          "oklch(38% 0.088 291)",
+          "oklch(49% 0.104 291)",
+          "oklch(61% 0.099 291)",
+          "oklch(72% 0.083 291)",
+          "oklch(84% 0.057 291)",
+          "oklch(95% 0.019 291)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Чернила",
+        "canonical": "#201d2b",
+        "tonalRamp": [
+          "oklch(15% 0.008 294)",
+          "oklch(26% 0.016 294)",
+          "oklch(38% 0.023 294)",
+          "oklch(49% 0.027 294)",
+          "oklch(61% 0.025 294)",
+          "oklch(72% 0.021 294)",
+          "oklch(84% 0.015 294)",
+          "oklch(95% 0.005 294)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Серо-фиолетовый",
+        "canonical": "#625b72",
+        "tonalRamp": [
+          "oklch(15% 0.012 299)",
+          "oklch(26% 0.022 299)",
+          "oklch(38% 0.032 299)",
+          "oklch(49% 0.037 299)",
+          "oklch(61% 0.035 299)",
+          "oklch(72% 0.030 299)",
+          "oklch(84% 0.021 299)",
+          "oklch(95% 0.007 299)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Белый",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 146)",
+          "oklch(26% 0.000 146)",
+          "oklch(38% 0.000 146)",
+          "oklch(49% 0.000 146)",
+          "oklch(61% 0.000 146)",
+          "oklch(72% 0.000 146)",
+          "oklch(84% 0.000 146)",
+          "oklch(95% 0.000 146)"
+        ]
+      },
+      "peach": {
+        "role": "tertiary",
+        "displayName": "Персиковый",
+        "canonical": "#ffdbcc",
+        "tonalRamp": [
+          "oklch(15% 0.014 44)",
+          "oklch(26% 0.027 44)",
+          "oklch(38% 0.038 44)",
+          "oklch(49% 0.045 44)",
+          "oklch(61% 0.043 44)",
+          "oklch(72% 0.036 44)",
+          "oklch(84% 0.025 44)",
+          "oklch(95% 0.008 44)"
+        ]
+      },
+      "peach-text": {
+        "role": "tertiary",
+        "displayName": "Каштановый",
+        "canonical": "#6b2f18",
+        "tonalRamp": [
+          "oklch(15% 0.029 41)",
+          "oklch(26% 0.056 41)",
+          "oklch(38% 0.079 41)",
+          "oklch(49% 0.093 41)",
+          "oklch(61% 0.088 41)",
+          "oklch(72% 0.074 41)",
+          "oklch(84% 0.051 41)",
+          "oklch(95% 0.017 41)"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Кирпичный",
+        "canonical": "#a92d27",
+        "tonalRamp": [
+          "oklch(15% 0.050 28)",
+          "oklch(26% 0.097 28)",
+          "oklch(38% 0.137 28)",
+          "oklch(49% 0.162 28)",
+          "oklch(61% 0.153 28)",
+          "oklch(72% 0.129 28)",
+          "oklch(84% 0.089 28)",
+          "oklch(95% 0.029 28)"
+        ]
+      },
+      "soft": {
+        "role": "secondary",
+        "displayName": "Светлый фон выбора",
+        "canonical": "#ece6ff",
+        "tonalRamp": [
+          "oklch(15% 0.011 297)",
+          "oklch(26% 0.020 297)",
+          "oklch(38% 0.029 297)",
+          "oklch(49% 0.034 297)",
+          "oklch(61% 0.032 297)",
+          "oklch(72% 0.027 297)",
+          "oklch(84% 0.019 297)",
+          "oklch(95% 0.006 297)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "result": {
+        "displayName": "Результат",
+        "purpose": "Ответ в обычном режиме"
+      },
+      "expression": {
+        "displayName": "Выражение",
+        "purpose": "Строка над ответом"
+      },
+      "digit": {
+        "displayName": "Цифра",
+        "purpose": "Основная клавиатура"
+      },
+      "mode": {
+        "displayName": "Режим",
+        "purpose": "Название режима в телефоне"
+      },
+      "body": {
+        "displayName": "Подсказка",
+        "purpose": "Пояснения под полями"
+      }
+    },
+    "shadows": [
+      {
+        "name": "device",
+        "value": "inset 0 0 0 1.5px #4c4a52,inset 0 0 0 3px #8b8991,inset 0 0 0 5px #27262c,0 30px 60px -16px #2c22443b,0 8px 18px -5px #24203426",
+        "purpose": "Корпус телефона в окне просмотра"
+      },
+      {
+        "name": "segment",
+        "value": "0 1px 5px #3429491c",
+        "purpose": "Выбранный сегмент"
+      }
+    ],
+    "motion": [
+      {
+        "name": "key",
+        "value": "background .16s,transform .15s,border-radius .22s",
+        "purpose": "Отклик клавиши"
+      },
+      {
+        "name": "sheet",
+        "value": "open .24s ease-out",
+        "purpose": "Появление панели снизу на 25 px"
+      },
+      {
+        "name": "result",
+        "value": "240ms",
+        "purpose": "Появление результата после нажатия «=»"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "540px"
+      },
+      {
+        "name": "mobile",
+        "value": "899px"
+      },
+      {
+        "name": "narrow-desktop",
+        "value": "1080px"
+      },
+      {
+        "name": "portrait-container-height",
+        "value": "800px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Цифра",
+      "kind": "button",
+      "refersTo": "digit",
+      "description": "Основная клавиатура в портретной ориентации.",
+      "html": "<button class=\"ds-control\" aria-label=\"7\">7</button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;font:500 36px/1 Google,Arial,sans-serif;width:88px;height:93px;cursor:pointer;background:var(--digit,color-mix(in srgb,#e6deff 55%,#f7f6fb));color:var(--text,#201d2b);border-radius:100px;transition:background .16s,transform .15s,border-radius .22s}.ds-control:hover{filter:brightness(.95)}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.92);border-radius:19px;background:var(--primary,#6043ce);color:var(--on,white)}@media(prefers-reduced-motion:reduce){.ds-control{transition:none}}"
+    },
+    {
+      "name": "Оператор",
+      "kind": "button",
+      "refersTo": "operator",
+      "description": "Основная клавиатура в портретной ориентации.",
+      "html": "<button class=\"ds-control\" aria-label=\"Умножить\">×</button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;font:490 42px/1 Google,Arial,sans-serif;width:88px;height:93px;cursor:pointer;background:var(--op,#d5c7ff);color:var(--opText,#30205d);border-radius:30px;transition:background .16s,transform .15s,border-radius .22s}.ds-control:hover{filter:brightness(.95)}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.92);border-radius:19px;background:var(--primary,#6043ce);color:var(--on,white)}@media(prefers-reduced-motion:reduce){.ds-control{transition:none}}"
+    },
+    {
+      "name": "Очистить всё",
+      "kind": "button",
+      "refersTo": "clear",
+      "description": "Основная клавиатура в портретной ориентации.",
+      "html": "<button class=\"ds-control\" aria-label=\"Очистить всё\">AC</button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;font:500 31px/1 Google,Arial,sans-serif;width:88px;height:93px;cursor:pointer;background:var(--peach,#ffdbcc);color:var(--peachText,#6b2f18);border-radius:30px;transition:background .16s,transform .15s,border-radius .22s}.ds-control:hover{filter:brightness(.95)}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.92);border-radius:19px;background:var(--primary,#6043ce);color:var(--on,white)}@media(prefers-reduced-motion:reduce){.ds-control{transition:none}}"
+    },
+    {
+      "name": "Равно",
+      "kind": "button",
+      "refersTo": "equals",
+      "description": "Основная клавиатура в портретной ориентации.",
+      "html": "<button class=\"ds-control\" aria-label=\"Равно\">=</button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;font:600 46px/1 Google,Arial,sans-serif;width:88px;height:93px;cursor:pointer;background:var(--primary,#6043ce);color:var(--on,white);border-radius:30px;transition:background .16s,transform .15s,border-radius .22s}.ds-control:hover{filter:brightness(.95)}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.92);border-radius:19px;background:var(--primary,#6043ce);color:var(--on,white)}@media(prefers-reduced-motion:reduce){.ds-control{transition:none}}"
+    },
+    {
+      "name": "Значение",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Сумма в конвертере.",
+      "html": "<input class=\"ds-control\" aria-label=\"Значение\" inputmode=\"decimal\" value=\"1500\">",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;width:100%;padding:13px;border-radius:16px;background:var(--card,white);color:var(--text,#201d2b);font-size:36px}.ds-control:hover,.ds-control:active{cursor:text}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:disabled{opacity:.6}"
+    },
+    {
+      "name": "Ответ",
+      "kind": "card",
+      "refersTo": "answer",
+      "description": "Результат вычисления дробей.",
+      "html": "<article class=\"ds-answer\"><h3>Результат</h3><output>5/6</output></article>",
+      "css": ".ds-answer{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;padding:21px;border-radius:29px;background:var(--panel,color-mix(in srgb,#e6deff 73%,white));color:var(--text,#201d2b);line-height:1.55}.ds-answer h3{margin:0 0 16px;font-size:19px;font-weight:580;letter-spacing:-.4px}.ds-answer output{font-size:40px;font-weight:550;letter-spacing:-1px;line-height:1.3;color:var(--primary,#6043ce)}"
+    },
+    {
+      "name": "Режим в панели просмотра",
+      "kind": "nav",
+      "refersTo": "preview-mode-selected",
+      "description": "Выбранный пункт слева от телефона.",
+      "html": "<button class=\"ds-control\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 2h10q3 0 3 3v14q0 3-3 3H7q-3 0-3-3V5q0-3 3-3ZM8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16v2\"/></svg>Обычный</button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;display:inline-flex;align-items:center;cursor:pointer;height:54px;width:100%;gap:16px;border-radius:28px;padding:0 19px;font-size:16px;font-weight:630;background:var(--soft,#ece6ff);color:#4d33af}.ds-control svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-control:hover{cursor:pointer}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.965)}"
+    },
+    {
+      "name": "Режим на телефоне",
+      "kind": "nav",
+      "refersTo": "mode",
+      "description": "Открывает нижнюю панель выбора режима.",
+      "html": "<button class=\"ds-control\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 2h10q3 0 3 3v14q0 3-3 3H7q-3 0-3-3V5q0-3 3-3ZM8 7h8M8 12h.2M12 12h.2M16 12h.2M8 16h.2M12 16h.2M16 16v2\"/></svg>Обычный<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 10l5 5 5-5\"/></svg></button>",
+      "css": ".ds-control{font-family:Google,Arial,sans-serif;border:0;box-sizing:border-box;display:inline-flex;align-items:center;cursor:pointer;height:48px;gap:9px;border-radius:34px;padding:0 13px;font-size:18px;font-weight:620;letter-spacing:-.25px;background:transparent;color:var(--text,#201d2b)}.ds-control svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-control svg:last-child{width:19px;margin-left:-4px}.ds-control:hover{background:#77719e12}.ds-control:focus-visible{outline:3px solid var(--primary,#6043ce);outline-offset:2px}.ds-control:active{transform:scale(.965)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ответ с первого взгляда",
+    "overview": "В обычном режиме взгляд идёт от выражения к крупному ответу и дальше к клавишам под большим пальцем. В Material Design 3 Expressive форму и цвет клавиши определяет её действие. При нажатии меняются и размер, и скругление.\n\nЭто веб-прототип для согласования. Рамка телефона и панели просмотра принадлежат сайту. Вариант «Исходный» воспроизводит компоновку по коду Compose. Android-приложение здесь не запускается.",
+    "keyCharacteristics": [
+      "Числа выровнены по правому краю.",
+      "Цвет разделяет ввод, операции, очистку и подтверждение."
+    ],
+    "rules": [],
+    "dos": [
+      "Сохраняйте запятую и узкий неразрывный пробел между разрядами.",
+      "Проверяйте длинное выражение и ошибку на экране 360 × 740 в обеих ориентациях."
+    ],
+    "donts": [
+      "Не переносите инструменты просмотра в интерфейс приложения.",
+      "Не заменяйте текст ошибки одной сменой цвета."
+    ]
+  }
+}

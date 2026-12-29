@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CalcPlus · Прототип 1.0</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="math.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="logo.svg" width="38" height="38" alt="">CalcPlus <span>1.0</span></div>
+    <div class="compare segment" aria-label="Версия интерфейса" role="group">
+      <button data-view="old">Исходный</button><button data-view="new" aria-pressed="true">Редизайн</button>
+    </div>
+    <div class="tools">
+      <button data-action="reset" data-icon="reset" title="Сбросить прототип"><span>Сбросить</span></button>
+      <button data-action="focus" data-icon="expand" title="Только телефон"></button>
+      <button class="mobile" data-action="controls" data-icon="sliders" title="Параметры просмотра"></button>
+    </div>
+  </header>
+  <main>
+    <aside id="left">
+      <h2>Режимы</h2>
+      <nav aria-label="Режимы калькулятора"></nav>
+      <hr>
+      <button class="picker" data-action="examples" data-icon="sample">Примеры <i data-icon="down"></i></button>
+    </aside>
+    <div id="stage">
+      <div id="device">
+        <div id="screen">
+          <div class="status" aria-hidden="true">
+            <b>9:41</b>
+            <svg viewBox="0 0 52 15" fill="currentColor"><path d="M0 4Q8-2 16 4L8 14Z M18 14L31 1V14Z M38 3H49Q51 3 51 5V11Q51 13 49 13H38Q36 13 36 11V5Q36 3 38 3Z M51 6H52V10H51Z"/></svg>
+          </div>
+          <div id="app">
+            <div id="bar"></div>
+            <div id="page"></div>
+          </div>
+          <div class="gesture"></div>
+          <div class="overlay" id="sheet" hidden><section role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></section></div>
+          <div id="toast" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <aside id="right">
+      <h2>Оформление</h2>
+      <div class="themes"></div>
+      <h3>Палитра</h3>
+      <div class="palette"></div>
+      <hr>
+      <h2>Устройство</h2>
+      <div class="devices">
+        <label class="picker"><i data-icon="phone"></i><select id="deviceSize" aria-label="Размер телефона">
+          <option value="360,740">360 × 740</option>
+          <option value="412,892" selected>412 × 892</option>
+          <option value="448,998">448 × 998</option>
+        </select><i data-icon="down"></i></label>
+        <button data-action="rotate" data-icon="rotate" title="Повернуть телефон"></button>
+      </div>
+    </aside>
+  </main>
+  <button id="leave" data-action="focus" data-icon="shrink" title="Показать панели" hidden></button>
+  <div id="outside" class="overlay" hidden><section role="dialog" aria-modal="true" aria-label="Параметры просмотра"></section></div>
+</body>
+</html>
